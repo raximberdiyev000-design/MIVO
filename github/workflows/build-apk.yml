@@ -2,17 +2,21 @@
 name: Build MIVO APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Flutter APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -27,14 +31,18 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
+      - name: Check Flutter
+        run: flutter --version
+
+      - name: Install packages
         run: flutter pub get
 
-      - name: Build APK
+      - name: Build release APK
         run: flutter build apk --release
 
-      - name: Upload APK
+      - name: Upload MIVO APK
         uses: actions/upload-artifact@v4
         with:
           name: MIVO-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
