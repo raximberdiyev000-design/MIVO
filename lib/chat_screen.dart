@@ -2,10 +2,18 @@
 import 'package:flutter/material.dart';
 import 'message_screen.dart';
 
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
 
-  static const List<Map<String, dynamic>> chats = [
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController searchController =
+      TextEditingController();
+
+  final List<Map<String, dynamic>> chats = [
     {
       'name': 'MIVO Support',
       'message': 'Welcome to MIVO!',
@@ -44,7 +52,20 @@ class ChatScreen extends StatelessWidget {
   ];
 
   @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final filteredChats = chats.where((chat) {
+      return chat['name']
+          .toString()
+          .toLowerCase()
+          .contains(searchController.text.toLowerCase());
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -58,10 +79,6 @@ class ChatScreen extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.search),
-          ),
-          IconButton(
-            onPressed: () {},
             icon: const Icon(Icons.more_vert),
           ),
         ],
@@ -71,6 +88,8 @@ class ChatScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
+              controller: searchController,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 hintText: 'Search chats',
                 prefixIcon: const Icon(Icons.search),
@@ -84,77 +103,60 @@ class ChatScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: chats.length,
-              itemBuilder: (context, index) {
-                final chat = chats[index];
+            child: filteredChats.isEmpty
+                ? const Center(
+                    child: Text('Chats not found'),
+                  )
+                : ListView.builder(
+                    itemCount: filteredChats.length,
+                    itemBuilder: (context, index) {
+                      final chat = filteredChats[index];
 
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  leading: CircleAvatar(
-                    radius: 27,
-                    backgroundColor: chat['color'],
-                    child: Icon(
-                      chat['icon'],
-                      color: Colors.white,
-                    ),
-                  ),
-                  title: Text(
-                    chat['name'],
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: Text(
-                    chat['message'],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: Text(
-                    chat['time'],
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MessageScreen(
-                          name: chat['name'],
+                      return ListTile(
+                        contentPadding:
+                            const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
                         ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: const Color(0xFF36C5FC),
-        child: const Icon(Icons.edit, color: Colors.black),
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFF17232C),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.chat),
-            label: 'Chats',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people),
-            label: 'Contacts',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
+                        leading: CircleAvatar(
+                          radius: 27,
+                          backgroundColor: chat['color'],
+                          child: Icon(
+                            chat['icon'],
+                            color: Colors.white,
+                          ),
+                        ),
+                        title: Text(
+                          chat['name'],
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        subtitle: Text(
+                          chat['message'],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: Text(
+                          chat['time'],
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MessageScreen(
+                                name: chat['name'],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
           ),
         ],
       ),
