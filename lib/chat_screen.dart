@@ -1,10 +1,11 @@
 
 import 'package:flutter/material.dart';
+import 'message_screen.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
 
-  final List<Map<String, dynamic>> chats = const [
+  static const List<Map<String, dynamic>> chats = [
     {
       'name': 'MIVO Support',
       'message': 'Welcome to MIVO!',
@@ -33,6 +34,13 @@ class ChatScreen extends StatelessWidget {
       'icon': Icons.groups,
       'color': Colors.orange,
     },
+    {
+      'name': 'MIVO Community',
+      'message': 'Welcome to the community',
+      'time': '10:05',
+      'icon': Icons.forum,
+      'color': Colors.pink,
+    },
   ];
 
   @override
@@ -52,15 +60,16 @@ class ChatScreen extends StatelessWidget {
             onPressed: () {},
             icon: const Icon(Icons.search),
           ),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.more_vert),
+          ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
+            padding: const EdgeInsets.all(16),
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search chats',
@@ -111,9 +120,41 @@ class ChatScreen extends StatelessWidget {
                       fontSize: 12,
                     ),
                   ),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MessageScreen(
+                          name: chat['name'],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        backgroundColor: const Color(0xFF36C5FC),
+        child: const Icon(Icons.edit, color: Colors.black),
+      ),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: const Color(0xFF17232C),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.chat),
+            label: 'Chats',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.people),
+            label: 'Contacts',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings),
+            label: 'Settings',
           ),
         ],
       ),
