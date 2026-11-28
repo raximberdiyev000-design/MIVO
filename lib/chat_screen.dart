@@ -1,0 +1,122 @@
+
+import 'package:flutter/material.dart';
+
+class ChatScreen extends StatelessWidget {
+  const ChatScreen({super.key});
+
+  final List<Map<String, dynamic>> chats = const [
+    {
+      'name': 'MIVO Support',
+      'message': 'Welcome to MIVO!',
+      'time': '14:20',
+      'icon': Icons.verified,
+      'color': Color(0xFF36C5FC),
+    },
+    {
+      'name': 'Friends',
+      'message': 'Group created',
+      'time': '13:45',
+      'icon': Icons.people,
+      'color': Colors.deepPurple,
+    },
+    {
+      'name': 'Alex',
+      'message': 'Hey! How are you?',
+      'time': '12:30',
+      'icon': Icons.person,
+      'color': Colors.teal,
+    },
+    {
+      'name': 'Design Team',
+      'message': 'New project updates',
+      'time': '11:18',
+      'icon': Icons.groups,
+      'color': Colors.orange,
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'MIVO',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 2,
+          ),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.search),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Search chats',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: const Color(0xFF1B2730),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: chats.length,
+              itemBuilder: (context, index) {
+                final chat = chats[index];
+
+                return ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  leading: CircleAvatar(
+                    radius: 27,
+                    backgroundColor: chat['color'],
+                    child: Icon(
+                      chat['icon'],
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(
+                    chat['name'],
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    chat['message'],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Text(
+                    chat['time'],
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
