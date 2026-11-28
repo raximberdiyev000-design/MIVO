@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 class MessageScreen extends StatefulWidget {
   final String name;
 
-  const MessageScreen({super.key, required this.name});
+  const MessageScreen({
+    super.key,
+    required this.name,
+  });
 
   @override
   State<MessageScreen> createState() => _MessageScreenState();
@@ -12,61 +15,137 @@ class MessageScreen extends StatefulWidget {
 
 class _MessageScreenState extends State<MessageScreen> {
   final TextEditingController controller = TextEditingController();
-  final List<String> messages = [];
+  final ScrollController scrollController = ScrollController();
+
+  final List<Map<String, dynamic>> messages = [];
 
   void sendMessage() {
     final text = controller.text.trim();
+
     if (text.isEmpty) return;
 
     setState(() {
-      messages.add(text);
+      messages.add({
+        'text': text,
+        'time': TimeOfDay.now().format(context),
+      });
     });
 
     controller.clear();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (scrollController.hasClients) {
+        scrollController.animateTo(
+          scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
   }
 
   @override
   void dispose() {
     controller.dispose();
+    scrollController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF101820),
       appBar: AppBar(
-        title: Text(widget.name),
-        leading: const BackButton(),
+        backgroundColor: const Color(0xFF17232C),
+        title: Row(
+          children: [
+            const CircleAvatar(
+              backgroundColor: Color(0xFF36C5FC),
+              child: Icon(Icons.person, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.name,
+                  style: const TextStyle(fontSize: 17),
+                ),
+                const Text(
+                  'MIVO chat',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.white60,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
       body: Column(
         children: [
           Expanded(
             child: messages.isEmpty
                 ? const Center(
-                    child: Text(
-                      'Start a conversation',
-                      style: TextStyle(color: Colors.white70),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline,
+                          size: 55,
+                          color: Color(0xFF36C5FC),
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Start a conversation',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                      ],
                     ),
                   )
                 : ListView.builder(
+                    controller: scrollController,
                     padding: const EdgeInsets.all(16),
                     itemCount: messages.length,
                     itemBuilder: (context, index) {
+                      final message = messages[index];
+
                       return Align(
                         alignment: Alignment.centerRight,
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                MediaQuery.of(context).size.width * 0.78,
+                          ),
+                          margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
+                            horizontal: 15,
+                            vertical: 11,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF36C5FC),
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          child: Text(
-                            messages[index],
-                            style: const TextStyle(color: Colors.black),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                message['text'],
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                message['time'],
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -74,14 +153,11 @@ class _MessageScreenState extends State<MessageScreen> {
                   ),
           ),
           SafeArea(
-            child: Padding(
+            child: Container(
               padding: const EdgeInsets.all(12),
+              color: const Color(0xFF17232C),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.attach_file),
-                  ),
                   Expanded(
                     child: TextField(
                       controller: controller,
@@ -90,19 +166,28 @@ class _MessageScreenState extends State<MessageScreen> {
                       decoration: InputDecoration(
                         hintText: 'Message...',
                         filled: true,
-                        fillColor: const Color(0xFF1B2730),
+                        fillColor: const Color(0xFF263640),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(25),
+                          borderRadius: BorderRadius.circular(28),
                           borderSide: BorderSide.none,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton(
-                    onPressed: sendMessage,
-                    icon: const Icon(Icons.send),
-                    color: const Color(0xFF36C5FC),
+                  CircleAvatar(
+                    backgroundColor: const Color(0xFF36C5FC),
+                    child: IconButton(
+                      onPressed: sendMessage,
+                      icon: const Icon(
+                        Icons.send,
+                        color: Colors.black,
+                      ),
+                    ),
                   ),
                 ],
               ),
