@@ -1,0 +1,171 @@
+
+import 'package:flutter/material.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'message_screen.dart';
+
+class ContactsScreen extends StatefulWidget {
+  const ContactsScreen({super.key});
+
+  @override
+  State<ContactsScreen> createState() => _ContactsScreenState();
+}
+
+class _ContactsScreenState extends State<ContactsScreen> {
+  List<Contact> contacts = [];
+  bool loading = true;
+  String error = '';
+  String search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadContacts();
+  }
+
+  Future<void> loadContacts() async {
+    setState(() {
+      loading = true;
+      error = '';
+    });
+
+    try {
+      final permission = await Permission.contacts.request();
+
+      if (!permission.isGranted) {
+        setState(() {
+          error = 'Kontaktlarga ruxsat berilmadi';
+          loading = false;
+        });
+        return;
+      }
+
+      final result = await FlutterContacts.getContacts(
+        withProperties: true,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        contacts = result;
+        loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        error = 'Xatolik: $e';
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = contacts.where((contact) {
+      return contact.displayName
+          .toLowerCase()
+          .contains(search.toLowerCase());
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF101820),
+      appBar: AppBar(
+        title: const Text('MIVO Contacts'),
+        actions: [
+          IconButton(
+            onPressed: loadContacts,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              onChanged: (value) {
+                setState(() => search = value);
+              },
+              decoration: InputDecoration(
+                hintText: 'Kontakt qidirish...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: const Color(0xFF1B2730),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: loading
+                ? const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                : error.isNotEmpty
+                    ? Center(
+                        child: Text(
+                          error,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      )
+                    : filtered.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Kontaktlar topilmadi',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: filtered.length,
+                            itemBuilder: (context, index) {
+                              final contact = filtered[index];
+                              final phone = contact.phones.isNotEmpty
+                                  ? contact.phones.first.number
+                                  : 'Raqam mavjud emas';
+
+                              return ListTile(
+                                leading: const CircleAvatar(
+                                  backgroundColor: Color(0xFF36C5FC),
+                                  child: Icon(
+                                    Icons.person,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                title: Text(
+                                  contact.displayName,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  phone,
+                                  style: const TextStyle(
+                                    color: Colors.white60,
+                                  ),
+                                ),
+                                trailing: const Icon(
+                                  Icons.chat_bubble_outline,
+                                  color: Color(0xFF36C5FC),
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => MessageScreen(
+                                        name: contact.displayName,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+          ),
+        ],
+      ),
+    );
+  }
+}
