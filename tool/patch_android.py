@@ -80,6 +80,40 @@ if new != text:
     print("minSdk = 23 qilindi")
 text = new
 
+# ---- Plagin modullari uchun compileSdk 36 (eski plaginlar 34 ga kompilyatsiya qilinadi) ----
+root_gradle = find("build.gradle.kts", "build.gradle")
+if root_gradle is not None:
+    rg = root_gradle.read_text()
+    if "MIVO_COMPILE_SDK" not in rg:
+        if root_gradle.suffix == ".kts":
+            rg += """
+// MIVO_COMPILE_SDK: barcha plagin modullarini compileSdk 36 ga ko'taradi
+subprojects {
+    if (!state.executed) {
+        afterEvaluate {
+            extensions.findByName("android")?.withGroovyBuilder {
+                "compileSdkVersion"(36)
+            }
+        }
+    }
+}
+"""
+        else:
+            rg += """
+// MIVO_COMPILE_SDK: barcha plagin modullarini compileSdk 36 ga ko'taradi
+subprojects {
+    if (!state.executed) {
+        afterEvaluate { p ->
+            if (p.hasProperty('android')) {
+                p.android { compileSdkVersion 36 }
+            }
+        }
+    }
+}
+"""
+        root_gradle.write_text(rg)
+        print("compileSdk 36 bloki qo'shildi")
+
 # ---- Google Services (FCM) ----
 if (android / "app/google-services.json").exists():
     settings = find("settings.gradle.kts", "settings.gradle")
