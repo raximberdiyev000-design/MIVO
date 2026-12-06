@@ -1,0 +1,17 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+
+# Secrets - never commit
+.env
+.env.json
+android/key.properties
+android/app/google-services.json
+*.jks
+*.keystore
