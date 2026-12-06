@@ -10,7 +10,7 @@ original; Telegram kabi qulaylik va xatti-harakatlarga intilgan, lekin uning bre
 
 ## 1. Talablar
 
-- Flutter **3.27 yoki yangiroq** (Dart 3.6+), Android Studio / Android SDK, JDK 17
+- Flutter **3.27 yoki yangiroq** (Dart 3.6+), Android Studio / Android SDK, JDK 21
 - Supabase loyihasi (bepul tarif yetadi)
 - Telefon OTP uchun SMS provayderi hisobi (Twilio, MessageBird, Vonage yoki Textlocal)
 - (Ixtiyoriy, push uchun) Firebase loyihasi
