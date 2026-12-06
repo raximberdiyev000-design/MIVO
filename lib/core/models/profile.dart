@@ -33,12 +33,12 @@ class Profile {
       );
 }
 
-class Presence {
-  const Presence({required this.isOnline, required this.lastSeenAt});
+class UserPresence {
+  const UserPresence({required this.isOnline, required this.lastSeenAt});
   final bool isOnline;
   final DateTime lastSeenAt;
 
-  factory Presence.fromMap(Map<String, dynamic> m) => Presence(
+  factory UserPresence.fromMap(Map<String, dynamic> m) => UserPresence(
         isOnline: (m['is_online'] as bool?) ?? false,
         lastSeenAt: DateTime.parse(m['last_seen_at'] as String).toLocal(),
       );

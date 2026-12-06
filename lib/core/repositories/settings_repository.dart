@@ -21,7 +21,7 @@ class UserSettingsNotifier extends AsyncNotifier<UserSettings> {
   }
 
   /// Optimistik yangilash; xatoda oldingi holatga qaytaradi va xatoni tashlaydi.
-  Future<void> update(UserSettings Function(UserSettings) change) async {
+  Future<void> modify(UserSettings Function(UserSettings) change) async {
     final before = state.valueOrNull ?? const UserSettings();
     final after = change(before);
     state = AsyncData(after);

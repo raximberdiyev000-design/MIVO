@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
@@ -377,7 +376,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   String _subtitle(bool typing, ChatKind kind, GroupDetails? group,
-      AsyncValue<Presence?> presence) {
+      AsyncValue<UserPresence?> presence) {
     if (typing) return 'typing...';
     if (kind == ChatKind.group) {
       return group == null ? '' : '${group.members.length} members';
@@ -402,7 +401,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         : null;
     final presence = (kind == ChatKind.private && info?.otherUserId != null)
         ? ref.watch(presenceProvider(info!.otherUserId!))
-        : const AsyncValue<Presence?>.data(null);
+        : const AsyncValue<UserPresence?>.data(null);
 
     final byId = {for (final m in state.messages) m.id: m};
     final names = group?.profilesById ?? const <String, Profile>{};

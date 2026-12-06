@@ -21,13 +21,13 @@ final myProfileProvider = FutureProvider<Profile?>((ref) async {
 });
 
 final presenceProvider =
-    StreamProvider.autoDispose.family<Presence?, String>((ref, userId) {
+    StreamProvider.autoDispose.family<UserPresence?, String>((ref, userId) {
   return ref
       .watch(supabaseClientProvider)
       .from('user_presence')
       .stream(primaryKey: ['user_id'])
       .eq('user_id', userId)
-      .map((rows) => rows.isEmpty ? null : Presence.fromMap(rows.first));
+      .map((rows) => rows.isEmpty ? null : UserPresence.fromMap(rows.first));
 });
 
 /// Any user's public profile by id (name, username, bio, avatar path).

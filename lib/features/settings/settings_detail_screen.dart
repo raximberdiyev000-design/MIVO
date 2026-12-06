@@ -62,7 +62,7 @@ void _snack(BuildContext c, String m) {
 Future<void> _save(BuildContext context, WidgetRef ref,
     UserSettings Function(UserSettings) change) async {
   try {
-    await ref.read(userSettingsProvider.notifier).update(change);
+    await ref.read(userSettingsProvider.notifier).modify(change);
   } catch (e) {
     _snack(context, describeError(e));
   }
