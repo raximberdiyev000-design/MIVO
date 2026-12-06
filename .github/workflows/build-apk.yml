@@ -3,7 +3,7 @@ name: Build MIVO APK
 on:
   workflow_dispatch:      # Actions yorlig'idan qo'lda ishga tushirish
   push:
-    branches: [main, master]
+    branches: [main, master, mivo-full]
 
 jobs:
   build:
