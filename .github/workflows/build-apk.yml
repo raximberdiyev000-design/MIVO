@@ -10,8 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://oiiowxxvlxyiqfzcvpop.supabase.co' }}
+      # Anon kalit ochiq (public) kalit: RLS himoyalaydi. service_role bu yerda YO'Q.
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9paW93eHh2bHh5aXFmemN2cG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODIwNjIsImV4cCI6MjExMjE1ODA2Mn0.XyjaDQFhuJqr9mjPYdKsTiQyIx6V0Ub9DGP7ICcnOVQ' }}
       GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
     steps:
       - uses: actions/checkout@v4
